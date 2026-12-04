@@ -1,0 +1,57 @@
+name: Update site config
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply configuration updates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('_config.yml')
+          s = p.read_text()
+          replacements = [
+            (r'''title                    : "Your Name / Site Title"''', r'''title                    : "Junteng Liu"'''),
+            (r'''name                     : &name "Your Name"''', r'''name                     : &name "Junteng Liu"'''),
+            (r'''&description "Your Name's academic portfolio"''', r'''&description "Junteng Liu's academic homepage"'''),
+            (r'''url                      : https://academicpages.github.io''', r'''url                      : https://sheetstorkrelease.github.io'''),
+            (r'''baseurl                  : ""''', r'''baseurl                  : "/LJT-Homepage"'''),
+            (r'''repository               : "academicpages/academicpages.github.io"''', r'''repository               : "sheetstorkrelease/LJT-Homepage"'''),
+            (r'''  name             : "Your Sidebar Name"''', r'''  name             : "Junteng Liu"'''),
+            (r'''  bio              : "Short biography for the left-hand sidebar"''', r'''  bio              : "First-year PhD candidate at HKUST NLP Group"'''),
+            (r'''  location         : "Earth"''', r'''  location         : # "Earth"'''),
+            (r'''  employer         : "Red Brick University"''', r'''  employer         : "Hong Kong University of Science and Technology"'''),
+            (r'''  email            : "none@example.org"''', r'''  email            : "jliugi@connect.ust.hk"'''),
+            (r'''  googlescholar    : "https://scholar.google.com/citations?user=PS_CX0AAAAAJ"''', r'''  googlescholar    : "https://scholar.google.com/citations?hl=en&user=tbK9jl4AAAAJ&view_op=list_works&sortby=pubdate"'''),
+            (r'''  orcid            : "https://orcid.org/yourorcidurl"''', r'''  orcid            : # "https://orcid.org/yourorcidurl"'''),
+            (r'''  pubmed           : "https://www.ncbi.nlm.nih.gov/pubmed/?term=john+snow"''', r'''  pubmed           : # "https://www.ncbi.nlm.nih.gov/pubmed/?term=john+snow"'''),
+            (r'''  github           : "academicpages"''', r'''  github           : "Vicent0205"'''),
+            (r'''  bluesky          : "bsky.app"''', r'''  bluesky          : # "bsky.app"'''),
+            (r'''  twitter          : # Username for X / Twitter''', r'''  twitter          : "junteng88716710" # Username for X / Twitter'''),
+          ]
+          for old, new in replacements:
+              if old not in s:
+                  raise SystemExit(f'Missing expected text: {old[:120]}')
+              s = s.replace(old, new, 1)
+          p.write_text(s)
+          PY
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _config.yml
+          git commit -m "Configure site and author profile"
+          git push origin master
